@@ -1,0 +1,40 @@
+{
+  "name": "heart-and-lungs-app",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:clinician": "npm run dev --workspace @heartbeat/clinician",
+    "dev:organization": "npm run dev --workspace @heartbeat/organization",
+    "dev:platform": "npm run dev --workspace @heartbeat/platform",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:database": "node supabase/tests/workspace-security.mjs && node supabase/tests/clinical-and-platform.mjs && node supabase/tests/patient-access.mjs && node supabase/tests/install-bundle.mjs",
+    "sql:bundle": "node scripts/generate-sql.mjs",
+    "sql:check": "node scripts/generate-sql.mjs --check",
+    "check:live": "node scripts/check-live.mjs",
+    "account:create": "node scripts/create-test-account.mjs",
+    "test": "npm run test:database && npm run sql:check && npm run test:ui",
+    "start:clinician": "npm run start --workspace @heartbeat/clinician",
+    "start:organization": "npm run start --workspace @heartbeat/organization",
+    "start:platform": "npm run start --workspace @heartbeat/platform",
+    "test:ui": "node --experimental-strip-types tests/product-messages.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.16",
+    "@types/node": "22.20.6",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "next": "16.4.6",
+    "typescript": "5.9.3",
+    "@supabase/supabase-js": "2.119.2"
+  },
+  "overrides": {
+    "baseline-browser-mapping": "2.11.39",
+    "csstype": "3.2.3"
+  }
+}

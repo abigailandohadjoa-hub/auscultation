@@ -1,0 +1,320 @@
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+.nav-item {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Pressables answer on pointer-down: a quick, subtle scale confirms the press. */
+.button,
+.icon-button,
+.nav-item,
+.text-button {
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.icon-button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.text-button:active:not(:disabled) {
+  color: var(--green-deep);
+  background: var(--sage);
+}
+.button:active:focus-visible,
+.icon-button:active:focus-visible,
+.password-toggle:active:focus-visible {
+  transform: none;
+}
+.nav-item:active {
+  background: var(--surface-hover);
+  transform: scale(0.985);
+}
+.nav-item.active:active {
+  background: var(--sage);
+}
+.dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+  transform-origin: center;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  opacity: 1;
+  transition: opacity var(--duration-base) ease;
+}
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+/* The drawer scrim fades with the drawer instead of popping in and out. */
+.mobile-overlay {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-drawer);
+}
+.mobile-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-input="keyboard"] .dialog,
+html[data-input="keyboard"] .sidebar,
+html[data-input="keyboard"] .mobile-overlay,
+html[data-input="keyboard"] .switch::after {
+  transition: none;
+}
+.sidebar {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.toast {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translateY(15%);
+  }
+}
+.topbar {
+  padding-top: max(22px, env(safe-area-inset-top, 0px));
+}
+.app-footer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.dialog-footer {
+  padding-bottom: max(19px, env(safe-area-inset-bottom, 0px));
+}
+@media (pointer: coarse) {
+  .form-fields input:not([type="checkbox"]):not([type="radio"]),
+  .form-fields textarea,
+  .form-fields select,
+  .search-field input,
+  .site-label select,
+  .filter-select,
+  .workspace-picker select {
+    font-size: var(--font-lg);
+  }
+  .button,
+  .icon-button {
+    min-height: 44px;
+  }
+  .icon-button {
+    min-width: 44px;
+  }
+  .text-button {
+    min-height: 44px;
+  }
+  .nav-item {
+    min-height: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion keeps gentle fades and drops movement. */
+  .dialog,
+  .toast,
+  .sidebar {
+    transform: none;
+    transition-property: opacity, background-color;
+    transition-duration: 160ms;
+  }
+  @starting-style {
+    .dialog[open] {
+      transform: none;
+    }
+  }
+  .nav-item:active,
+  .tabs button:active,
+  .password-toggle:active:not(:disabled) {
+    transform: none;
+  }
+  .sidebar:not(.open) {
+    visibility: hidden;
+  }
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 851px) {
+  .sidebar:not(.open) {
+    visibility: visible;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    padding-top: max(13px, env(safe-area-inset-top, 0px));
+  }
+  .sidebar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+/* Secondary text remains readable at the compact dashboard scale. */
+.helper,
+.page-heading > div > p:last-child,
+.context-note p,
+.settings-content > p,
+.summary-card > p,
+.role-explainer p,
+.role-explainer li {
+  color: var(--body);
+}
+.metric > p,
+.date-cell,
+.person div > span,
+.subtle {
+  color: var(--body);
+}
+.status.green {
+  color: var(--green-deep);
+}
+.status.amber {
+  color: var(--warning);
+}
+.status.neutral {
+  color: var(--body);
+}
+
+/* Keep small labels readable across the operational pages. */
+.context-note p,
+.setting-row p,
+.policy-heading p,
+.summary-card > p,
+.connection-summary p,
+.integration-panel p,
+.owner-row span,
+.policy-summary > p,
+.page-save-bar p {
+  font-size: var(--font-sm);
+  color: var(--body);
+}
+.summary-card dt,
+.policy-summary dt,
+.audit-event p,
+.page-footnote,
+.patient-summary dt {
+  font-size: var(--font-xs);
+  color: var(--body);
+}
+.summary-card dd,
+.narrative-content > p,
+.ticket-original > p,
+.department-card > p {
+  color: var(--body);
+}
+.status {
+  font-size: var(--font-xs);
+}
+.nav-item {
+  font-size: var(--font-md);
+}
+.switch {
+  min-width: 44px;
+  height: 28px;
+}
+.switch::after {
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+}
+.switch:checked::after {
+  transform: translateX(16px);
+}
+@media (pointer: coarse) {
+  .setting-row {
+    min-height: 76px;
+  }
+}
+@media (max-width: 850px) {
+  .sidebar {
+    transition: transform 240ms var(--ease-drawer);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after {
+    transition: none;
+  }
+}
+
+.sidebar-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.main-shell,
+.main-content,
+.page-heading > div {
+  min-width: 0;
+}
+.page-heading .eyebrow {
+  overflow-wrap: anywhere;
+}
+.heading-actions,
+.row-actions,
+.dialog-footer {
+  flex-wrap: wrap;
+}
+.empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius);
+  color: var(--green);
+  background: var(--sage);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .dialog::backdrop {
+    backdrop-filter: none;
+    background: #172d2499;
+  }
+  .topbar {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+.unsaved-recording {
+  padding: 15px 20px;
+  background: #fff8ed;
+  border-radius: var(--radius-control);
+  margin-top: 15px;
+}
+.unsaved-recording > p {
+  margin-bottom: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}

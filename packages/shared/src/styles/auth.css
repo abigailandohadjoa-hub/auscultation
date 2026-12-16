@@ -1,0 +1,84 @@
+/* Sign-in, registration and recovery share the same visual hierarchy. */
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+.auth-brand .brand-mark {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  box-shadow: inset 0 1px 0 #ffffff26;
+}
+.auth-brand strong,
+.auth-brand span:not(.brand-mark) {
+  display: block;
+}
+.auth-brand strong {
+  color: var(--ink);
+  font-size: var(--font-lg);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.auth-brand div > span {
+  color: var(--muted);
+  font-size: var(--font-xs);
+  margin-top: 2px;
+}
+.auth-intro .eyebrow {
+  margin-bottom: var(--space-3);
+  text-transform: uppercase;
+}
+.auth-intro h1 {
+  font-size: clamp(1.625rem, 4vw, 1.875rem);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.auth-intro > p:last-child {
+  color: var(--body);
+  font-size: var(--font-md);
+  line-height: 1.65;
+  margin-top: var(--space-3);
+}
+.auth-card .button {
+  width: 100%;
+}
+.auth-card .dialog-footer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.auth-card .button.primary {
+  min-height: 3rem;
+  box-shadow:
+    0 1px 2px #173f321f,
+    inset 0 1px 0 #ffffff14;
+}
+.auth-options {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.75rem;
+}
+.auth-footer {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+.auth-back {
+  margin-top: var(--space-5);
+}
+.auth-card .success-message {
+  line-height: 1.65;
+  font-size: var(--font-sm);
+}
+.auth-card > .success-message {
+  margin-top: var(--space-6);
+}
+@media (max-width: 600px) {
+  .auth-brand {
+    margin-bottom: var(--space-6);
+  }
+  .auth-card {
+    border-radius: 1.25rem;
+  }
+}

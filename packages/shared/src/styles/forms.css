@@ -1,0 +1,117 @@
+/* Shared controls: one interaction and sizing contract across every page. */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.form-fields input:not([type="checkbox"]):not([type="radio"]),
+.form-fields select,
+.form-fields textarea,
+.site-label select,
+.filter-select {
+  min-height: var(--control-height);
+  border: 1px solid #cbd6d9;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--font-lg);
+  font-weight: 400;
+  line-height: 1.5;
+  transition:
+    border-color 130ms ease,
+    box-shadow 130ms ease;
+}
+.form-fields input:focus-visible,
+.form-fields select:focus-visible,
+.form-fields textarea:focus-visible,
+.site-label select:focus-visible,
+.filter-select:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px var(--focus);
+}
+.form-fields input::placeholder,
+.form-fields textarea::placeholder,
+.search-field input::placeholder {
+  color: var(--muted);
+}
+.form-fields input:disabled,
+.form-fields select:disabled,
+.form-fields textarea:disabled {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.form-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.warning-text {
+  color: var(--warning);
+}
+.password-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.form-fields .password-control input {
+  padding-right: 3.25rem;
+}
+.password-toggle {
+  position: absolute;
+  inset-inline-end: 2px;
+  width: var(--control-height);
+  height: calc(var(--control-height) - 4px);
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--body);
+  touch-action: manipulation;
+  transition:
+    background-color 120ms ease,
+    transform 120ms var(--ease-out);
+}
+.password-toggle[aria-pressed="true"] {
+  color: var(--green-deep);
+}
+.password-toggle:active:not(:disabled) {
+  background: var(--sage);
+  transform: scale(0.95);
+}
+.password-toggle:focus-visible {
+  outline-offset: -4px;
+}
+.search-field {
+  min-height: var(--control-height);
+  border-color: #cbd6d9;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.search-field input {
+  color: var(--ink);
+  font-size: var(--font-md);
+}
+.search-field:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .password-toggle:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--green-deep);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .password-toggle:active:not(:disabled) {
+    transform: none;
+  }
+}

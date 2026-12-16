@@ -1,0 +1,110 @@
+/* Product states share the same surface and clear recovery actions. */
+.readonly-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #f8fafb;
+}
+.readonly-details > div {
+  min-width: 0;
+}
+.readonly-details dt {
+  color: var(--muted);
+  font-size: var(--font-xs);
+  margin-bottom: var(--space-2);
+}
+.readonly-details dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--font-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.settings-content > p {
+  margin-top: var(--space-4);
+}
+.standalone-feedback {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: var(--background);
+}
+.page-fallback {
+  width: 100%;
+  max-width: 42rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  margin: var(--space-8) auto;
+  text-align: center;
+}
+.feedback-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1.25rem;
+  color: var(--green);
+  background: var(--sage);
+  margin-bottom: var(--space-6);
+}
+.feedback-icon.warning {
+  color: var(--warning);
+  background: #fff5e5;
+}
+.page-fallback h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: -0.03em;
+  margin: var(--space-3) 0 var(--space-4);
+}
+.page-fallback > p:not(.eyebrow) {
+  max-width: 46ch;
+  margin: 0 auto var(--space-6);
+  color: var(--body);
+  line-height: 1.7;
+}
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.feedback-support {
+  margin-top: var(--space-5);
+}
+.profile strong {
+  overflow-wrap: anywhere;
+}
+.status.red {
+  color: #a82f32;
+  background: #fceeee;
+}
+.button.secondary.destructive {
+  color: var(--danger);
+  border-color: #d9abad;
+}
+@media (max-width: 600px) {
+  .readonly-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-fallback {
+    margin: 0 auto;
+  }
+  .feedback-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.workspace-name {
+  display: block;
+  font-size: var(--font-md);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}

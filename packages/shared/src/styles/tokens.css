@@ -1,0 +1,58 @@
+/* Shared foundations for both applications. Sizes scale with browser text size. */
+:root {
+  color-scheme: light;
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-xs: 0.75rem;
+  --font-sm: 0.8125rem;
+  --font-md: 0.875rem;
+  --font-lg: 1rem;
+  --font-xl: 1.125rem;
+  --background: #f5f7f8;
+  --surface: #ffffff;
+  --surface-subtle: #f0f3f5;
+  --surface-hover: #e9eef0;
+  --surface-muted: #f8fafb;
+  --ink: #202c32;
+  --body: #4c5e65;
+  --muted: #62747b;
+  --line: #dfe6e8;
+  --line-strong: #cbd6d9;
+  --green: #22634f;
+  --green-deep: #174d3d;
+  --sage: #e9f3ed;
+  --sage-line: #cfe3d7;
+  --green-soft: #7fae98;
+  --danger: #ab3535;
+  --warning: #885d1a;
+  --focus: #22634f30;
+  --radius: 1rem;
+  --radius-control: 0.625rem;
+  --radius-large: 1.5rem;
+  --shadow-card: 0 1px 3px #172d3710, 0 4px 16px #172d3703;
+  --shadow-floating: 0 16px 56px #172d3714, 0 2px 8px #172d3708;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --control-height: 2.75rem;
+  /* Motion: strong ease-out for entering and responding, iOS drawer curve for sheets. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 120ms;
+  --duration-fast: 160ms;
+  --duration-base: 220ms;
+  /* Section colours for Browse and the sidebar, one per section like the Health
+     app's categories. Muted to sit beside the forest green; all exceed 4:1 on white. */
+  --tint-green: #2f7d5b;
+  --tint-teal: #16807f;
+  --tint-blue: #3a72b0;
+  --tint-indigo: #5a5bc4;
+  --tint-plum: #94508f;
+  --tint-rose: #c2456a;
+  --tint-coral: #c8572f;
+  --tint-amber: #a87012;
+}
