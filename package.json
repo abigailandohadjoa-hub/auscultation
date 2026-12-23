@@ -17,6 +17,7 @@
     "sql:bundle": "node scripts/generate-sql.mjs",
     "sql:check": "node scripts/generate-sql.mjs --check",
     "check:live": "node scripts/check-live.mjs",
+    "check:env": "node scripts/check-env.mjs",
     "account:create": "node scripts/create-test-account.mjs",
     "email:preview": "node --experimental-strip-types scripts/configure-auth-email.mjs --preview email-preview",
     "email:configure": "node --experimental-strip-types scripts/configure-auth-email.mjs --apply",

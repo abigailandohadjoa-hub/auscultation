@@ -228,7 +228,9 @@ export function WorkspaceLayout({
       >
         <div className="form-fields">
           <p role="alert" className="inline-error">
-            The service is unavailable. Please try again later.
+            {process.env.NODE_ENV === "development"
+              ? `${configurationError()} Run npm run check:env to see what to fix.`
+              : "The service is unavailable. Please try again later."}
           </p>
         </div>
       </AuthFrame>
