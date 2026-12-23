@@ -9,5 +9,10 @@ const config: NextConfig = {
   },
   transpilePackages: ["@heartbeat/shared"],
   turbopack: { root: path.resolve(process.cwd(), "../..") },
+  experimental: {
+    // The on-disk dev cache can be left half-written on Windows (antivirus scanning,
+    // slow folders) and then crashes Turbopack. Rebuilding in memory is reliable.
+    turbopackFileSystemCacheForDev: false,
+  },
 };
 export default config;

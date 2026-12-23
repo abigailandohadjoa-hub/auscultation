@@ -6,11 +6,14 @@ const children = [
   "@heartbeat/platform",
 ].map(
   (name) =>
-    spawn("npm", ["run", "dev", "--workspace", name], {
-      stdio: "inherit",
-      // Windows starts npm through npm.cmd, which needs a shell.
-      shell: process.platform === "win32",
-    }),
+    // Windows starts npm through npm.cmd, which needs a shell; a shell takes one
+    // command string (passing an argument list there is deprecated).
+    process.platform === "win32"
+      ? spawn(`npm run dev --workspace ${name}`, {
+          stdio: "inherit",
+          shell: true,
+        })
+      : spawn("npm", ["run", "dev", "--workspace", name], { stdio: "inherit" }),
 );
 function stop(signal) {
   for (const child of children) child.kill(signal);
