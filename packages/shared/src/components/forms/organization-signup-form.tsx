@@ -11,13 +11,14 @@ export function OrganizationSignupForm({
   busy,
   onBusyChange,
   onAuthenticated,
+  onNeedsCode,
 }: {
   busy: boolean;
   onBusyChange: (value: boolean) => void;
   onAuthenticated: () => Promise<void>;
+  onNeedsCode: (email: string) => void;
 }) {
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   return (
     <form
       onSubmit={async (event) => {
@@ -25,7 +26,6 @@ export function OrganizationSignupForm({
         const data = new FormData(event.currentTarget);
         onBusyChange(true);
         setError("");
-        setMessage("");
         try {
           const name = String(data.get("organization_name") || "").trim();
           const kind = String(data.get("organization_kind") || "");
@@ -35,9 +35,10 @@ export function OrganizationSignupForm({
             );
           if (!["hospital", "independent"].includes(kind))
             throw new UserFacingError("Choose an organization type.");
+          const email = String(data.get("email")).trim().toLowerCase();
           const { data: result, error: failure } =
             await requireSupabase().auth.signUp({
-              email: String(data.get("email")).trim().toLowerCase(),
+              email,
               password: String(data.get("password")),
               options: {
                 data: {
@@ -45,18 +46,11 @@ export function OrganizationSignupForm({
                   signup_workspace_name: name,
                   signup_workspace_kind: kind,
                 },
-                emailRedirectTo: new URL(
-                  "/",
-                  window.location.origin,
-                ).toString(),
               },
             });
           if (failure) throw failure;
           if (result.session) await onAuthenticated();
-          else
-            setMessage(
-              "Check your email to confirm your account, then sign in. Your organization details are saved; its workspace will be submitted for platform verification automatically.",
-            );
+          else onNeedsCode(email);
         } catch (failure) {
           setError(
             errorMessage(failure, "Unable to register your organization."),
@@ -111,15 +105,10 @@ export function OrganizationSignupForm({
           </select>
         </label>
         <p className="form-hint">
-          Your organization will be reviewed after you confirm your email and
-          sign in.
+          We’ll email you a code to confirm your address. Your organization
+          is then reviewed by the HeartBeat team before it opens.
         </p>
         <FieldError message={error} />
-        {message && (
-          <p className="success-message" role="status">
-            {message}
-          </p>
-        )}
         <SubmitButton
           busy={busy}
           label="Register organization"

@@ -18,6 +18,8 @@
     "sql:check": "node scripts/generate-sql.mjs --check",
     "check:live": "node scripts/check-live.mjs",
     "account:create": "node scripts/create-test-account.mjs",
+    "email:preview": "node --experimental-strip-types scripts/configure-auth-email.mjs --preview email-preview",
+    "email:configure": "node --experimental-strip-types scripts/configure-auth-email.mjs --apply",
     "test": "npm run test:database && npm run sql:check && npm run test:ui",
     "start:clinician": "npm run start --workspace @heartbeat/clinician",
     "start:organization": "npm run start --workspace @heartbeat/organization",

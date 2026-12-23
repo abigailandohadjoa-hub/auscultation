@@ -10,6 +10,7 @@ import { OrganizationSignupForm } from "./organization-signup-form";
 import { AuthFrame } from "./auth-frame";
 import { PasswordField } from "./password-field";
 import { SubmitButton } from "./submit-button";
+import { CodeVerification } from "./code-verification";
 
 export function AuthScreen({
   area,
@@ -25,8 +26,34 @@ export function AuthScreen({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [verifyEmail, setVerifyEmail] = useState("");
   const organizationSignup = area === "organization" && !invited;
   if (recover) return <RequestPasswordReset onBack={() => setRecover(false)} />;
+  if (verifyEmail)
+    return (
+      <AuthFrame
+        title="Confirm your email"
+        description="Enter the code from your email to finish setting up your account."
+        eyebrow={
+          area === "organization"
+            ? "Organization workspace"
+            : "Clinician workspace"
+        }
+      >
+        <CodeVerification
+          email={verifyEmail}
+          purpose="signup"
+          busy={busy}
+          onBusyChange={setBusy}
+          onVerified={onAuthenticated}
+          onBack={() => {
+            setVerifyEmail("");
+            setError("");
+            setMessage("");
+          }}
+        />
+      </AuthFrame>
+    );
   return (
     <AuthFrame
       title={
@@ -54,6 +81,7 @@ export function AuthScreen({
           busy={busy}
           onBusyChange={setBusy}
           onAuthenticated={onAuthenticated}
+          onNeedsCode={setVerifyEmail}
         />
       ) : (
         <form
@@ -76,19 +104,20 @@ export function AuthScreen({
                     password,
                     options: {
                       data: { display_name: String(data.get("name")).trim() },
-                      emailRedirectTo: new URL(
-                        "/" + window.location.search,
-                        window.location.origin,
-                      ).toString(),
                     },
                   })
                 : await supabase.auth.signInWithPassword({ email, password });
-              if (failure) throw failure;
+              if (failure) {
+                // An account that never entered its confirmation code gets a fresh one.
+                if (!register && failure.code === "email_not_confirmed") {
+                  await supabase.auth.resend({ type: "signup", email });
+                  setVerifyEmail(email);
+                  return;
+                }
+                throw failure;
+              }
               if (authData.session) await onAuthenticated();
-              else
-                setMessage(
-                  "Check your email to confirm your account, then sign in.",
-                );
+              else setVerifyEmail(email);
             } catch (failure) {
               setError(errorMessage(failure, "Unable to sign in."));
             } finally {

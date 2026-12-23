@@ -7,29 +7,39 @@ import { FieldError } from "../field-error";
 import { AuthFrame } from "./auth-frame";
 import { PasswordField } from "./password-field";
 import { SubmitButton } from "./submit-button";
+import { CodeVerification } from "./code-verification";
 
 export function RequestPasswordReset({ onBack }: { onBack: () => void }) {
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentTo, setSentTo] = useState("");
   const [error, setError] = useState("");
   return (
     <AuthFrame
       title="Reset your password"
-      description="Enter your account email to request a secure reset link."
+      description={
+        sentTo
+          ? "Enter the code from your email, then choose a new password."
+          : "Enter your account email and we’ll send you a reset code."
+      }
       eyebrow="Account recovery"
     >
-      {sent ? (
-        <p className="success-message" role="status">
-          If this email is registered, you’ll receive a password reset link.
-          Check your inbox and spam folder.
-        </p>
+      {sentTo ? (
+        <CodeVerification
+          email={sentTo}
+          purpose="recovery"
+          busy={busy}
+          onBusyChange={setBusy}
+          // The workspace switches to "Choose a new password" on PASSWORD_RECOVERY.
+          onVerified={async () => {}}
+          onBack={() => setSentTo("")}
+        />
       ) : (
         <form
           onSubmit={async (event) => {
             event.preventDefault();
-            const email = String(
-              new FormData(event.currentTarget).get("email"),
-            );
+            const email = String(new FormData(event.currentTarget).get("email"))
+              .trim()
+              .toLowerCase();
             setBusy(true);
             setError("");
             try {
@@ -37,19 +47,13 @@ export function RequestPasswordReset({ onBack }: { onBack: () => void }) {
                 throw new UserFacingError(
                   "Account access is temporarily unavailable. Please try again later.",
                 );
-              const redirectTo = new URL(
-                "/?recovery=1",
-                window.location.origin,
-              );
               const { error: failure } =
-                await supabase.auth.resetPasswordForEmail(email, {
-                  redirectTo: redirectTo.toString(),
-                });
+                await supabase.auth.resetPasswordForEmail(email);
               if (failure) throw failure;
-              setSent(true);
+              setSentTo(email);
             } catch (failure) {
               setError(
-                errorMessage(failure, "Unable to request a reset link."),
+                errorMessage(failure, "Unable to send a reset code."),
               );
             } finally {
               setBusy(false);
@@ -70,20 +74,22 @@ export function RequestPasswordReset({ onBack }: { onBack: () => void }) {
             <FieldError message={error} />
             <SubmitButton
               busy={busy}
-              label="Send reset link"
-              busyLabel="Sending reset link…"
+              label="Send reset code"
+              busyLabel="Sending code…"
             />
           </div>
         </form>
       )}
-      <button
-        className="button secondary auth-back"
-        disabled={busy}
-        onClick={onBack}
-      >
-        <ChevronLeft size={16} />
-        Back to sign in
-      </button>
+      {!sentTo && (
+        <button
+          className="button secondary auth-back"
+          disabled={busy}
+          onClick={onBack}
+        >
+          <ChevronLeft size={16} />
+          Back to sign in
+        </button>
+      )}
     </AuthFrame>
   );
 }
@@ -126,7 +132,7 @@ export function ChooseNewPassword({
             setError(
               errorMessage(
                 failure,
-                "Your password could not be changed. Request a new reset link if this one has expired.",
+                "Your password could not be changed. Request a new reset code if this one has expired.",
               ),
             );
           } finally {

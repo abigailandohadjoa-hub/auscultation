@@ -7,6 +7,10 @@ import {
 } from "../packages/shared/src/lib/errors.ts";
 import { activityLabel } from "../packages/shared/src/lib/activity-label.ts";
 import { personName, memberName } from "../packages/shared/src/lib/identity.ts";
+import {
+  authEmailTemplates,
+  invitationEmail,
+} from "../packages/shared/src/lib/email.ts";
 
 let checks = 0;
 assert.equal(
@@ -160,6 +164,29 @@ for (const area of ["clinician", "organization"]) {
     find(globalView, (node) => node.type === PageError).props.reset,
     retry,
   );
+  checks++;
+}
+// Every Supabase Auth email carries the one-time code, never a sign-in link.
+for (const [name, { subject, html }] of Object.entries(authEmailTemplates())) {
+  assert.match(html, /\{\{ \.Token \}\}/, `${name} shows the code`);
+  assert.match(subject, /\{\{ \.Token \}\}/, `${name} subject shows the code`);
+  assert.doesNotMatch(html, /ConfirmationURL|TokenHash/, `${name} has no link`);
+  checks++;
+}
+{
+  const invite = invitationEmail({
+    workspace: '<img src=x onerror="alert(1)"> Hospital',
+    role: "clinician",
+    department: "Cardiology & <b>Lungs</b>",
+    access: "own",
+    email: "person@example.org",
+    link: "https://clinician.example.org/?invitation=abc",
+    expires: new Date("2026-12-30T00:00:00Z"),
+  });
+  assert.doesNotMatch(invite.html, /<img|<b>/, "names are escaped");
+  assert.match(invite.html, /Their own patients/);
+  assert.match(invite.html, /30 December 2026/);
+  assert.match(invite.text, /https:\/\/clinician\.example\.org\/\?invitation=abc/);
   checks++;
 }
 console.log(

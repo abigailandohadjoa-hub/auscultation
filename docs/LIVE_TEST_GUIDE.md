@@ -51,9 +51,15 @@ http://localhost:3001/**
 
 For hosted testing, change the Site URL to the clinician HTTPS address and allow the two actual HTTPS application addresses, including their root query-string redirects. Replace local wildcard entries when moving to production and use the narrowest redirect allowlist compatible with your deployment. The app provides explicit confirmation and recovery destinations. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls).
 
-The application uses PKCE. Open confirmation and recovery links in the same browser/profile where the request started, so the browser retains the verifier. If a link expires, request another. Do not copy its temporary authentication code or URL into logs or messages.
+Sign-up confirmation and password reset use a 6-digit code sent by email, not a link, so they work on any device and in any browser. The branded templates live in `packages/shared/src/lib/email.ts`. Preview them with `npm run email:preview`, which writes HTML files to `email-preview/` (ignored by git). Apply them to Supabase, together with the code length and Resend as the sender:
 
-For invitation emails, also create a Resend API key with permission to send from your verified domain. Supabase Auth SMTP and the application invitation sender are two separate configurations, even when supplied by the same provider. [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email).
+```bash
+SUPABASE_ACCESS_TOKEN=… SUPABASE_PROJECT_REF=… RESEND_API_KEY=… MAIL_FROM="HeartBeat Listener <no-reply@your-domain>" npm run email:configure
+```
+
+The values are read from the environment and never saved. Without `RESEND_API_KEY` and `MAIL_FROM`, only the templates and code length change, and Supabase keeps its built-in sender, which allows only a few emails an hour. `MAIL_FROM` must be on a domain verified in Resend.
+
+For invitation emails, also set `RESEND_API_KEY`, `MAIL_FROM` and `SUPABASE_SERVICE_ROLE_KEY` on the organization app's server. Invitations go out as branded emails showing the organization, role, department, patient access level and expiry. [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email).
 
 ## 3. Configure the three applications
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { invitationUrl } from "@heartbeat/shared/lib/app-links";
+import { invitationEmail } from "@heartbeat/shared/lib/email";
 
 export const runtime = "nodejs";
 export async function POST(
@@ -60,7 +61,9 @@ export async function POST(
     return respond("Your session expired. Sign in again.", 401);
   const { data: invite, error } = await client
     .from("invitations")
-    .select("id,email,role,status,expires_at")
+    .select(
+      "id,email,role,department,clinical_access,status,expires_at,workspaces(name)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (error || !invite)
@@ -85,6 +88,18 @@ export async function POST(
   });
   try {
     const link = invitationUrl(id, invite.role);
+    const workspace = Array.isArray(invite.workspaces)
+      ? invite.workspaces[0]
+      : invite.workspaces;
+    const message = invitationEmail({
+      workspace: workspace?.name || "Your organization",
+      role: invite.role,
+      department: invite.department || "",
+      access: invite.clinical_access || "organization",
+      email: invite.email,
+      link,
+      expires: new Date(invite.expires_at),
+    });
     const result = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -95,8 +110,9 @@ export async function POST(
       body: JSON.stringify({
         from,
         to: [invite.email],
-        subject: "Your HeartBeat Listener workspace invitation",
-        text: `You have been invited to a HeartBeat Listener workspace as ${invite.role === "admin" ? "an organization administrator" : "a clinician"}.\n\nOpen this link and sign in or create an account using this email address:\n${link}\n\nThe invitation expires on ${new Date(invite.expires_at).toISOString()}. If you were not expecting it, you can ignore this email.`,
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
         headers: { "X-Entity-Ref-ID": String(attemptId) },
       }),
       signal: AbortSignal.timeout(10000),
