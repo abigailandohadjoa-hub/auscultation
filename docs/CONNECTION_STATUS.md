@@ -28,7 +28,7 @@ Do not rerun `supabase/install.sql` on this database. Apply only new migrations 
 ## Still needed for production
 
 - Custom SMTP for Supabase Auth emails (sign-up confirmation and password recovery).
-- A Resend API key and a verified `MAIL_FROM` sender for invitation emails. Copying the invitation link works without them.
+- An invitation sender for the organization app: an SMTP account (`SMTP_*`, e.g. Gmail with an App password) or a Resend key with a verified `MAIL_FROM`, plus `SUPABASE_SERVICE_ROLE_KEY`. Copying the invitation link works without them.
 - Hosting and HTTPS domains for all three apps; the localhost Site URL and redirects must then be replaced.
 - A first platform administrator, added with `supabase/operators/add-platform-admin.sql` after migration 009.
 - Stethoscope pairing, native offline sync and any automated diagnostic assistance, each of which needs its own integration.

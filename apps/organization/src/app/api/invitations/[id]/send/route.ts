@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { invitationUrl } from "@heartbeat/shared/lib/app-links";
 import { invitationEmail } from "@heartbeat/shared/lib/email";
+import { mailProvider, mailSender, sendMail } from "../../../../../lib/send-mail";
 
 export const runtime = "nodejs";
 export async function POST(
@@ -21,14 +22,13 @@ export async function POST(
   const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const mailKey = process.env.RESEND_API_KEY;
-  const from = process.env.MAIL_FROM;
+  const from = mailSender();
   const organizationUrl = process.env.NEXT_PUBLIC_ORGANIZATION_URL;
   if (
     !projectUrl ||
     !publicKey ||
     !serviceKey ||
-    !mailKey ||
+    !mailProvider() ||
     !from ||
     !organizationUrl
   )
@@ -100,31 +100,20 @@ export async function POST(
       link,
       expires: new Date(invite.expires_at),
     });
-    const result = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${mailKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `workspace-invitation/${attemptId}`,
-      },
-      body: JSON.stringify({
-        from,
-        to: [invite.email],
-        subject: message.subject,
-        html: message.html,
-        text: message.text,
-        headers: { "X-Entity-Ref-ID": String(attemptId) },
-      }),
-      signal: AbortSignal.timeout(10000),
+    const providerReference = await sendMail({
+      from,
+      to: invite.email,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      reference: String(attemptId),
     });
-    if (!result.ok) throw new Error("Mail provider rejected the request.");
-    const body = await result.json();
     const { error: finishError } = await operator.rpc(
       "finish_invitation_email",
       {
         attempt_id: attemptId,
         accepted: true,
-        provider_reference: typeof body.id === "string" ? body.id : "",
+        provider_reference: providerReference.slice(0, 200),
       },
     );
     if (finishError)

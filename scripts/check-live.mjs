@@ -32,6 +32,9 @@ async function configuration(area) {
     "SUPABASE_SERVICE_ROLE_KEY",
     "RESEND_API_KEY",
     "MAIL_FROM",
+    "SMTP_HOST",
+    "SMTP_USER",
+    "SMTP_PASS",
   ])
     if (process.env[name]) values[name] = process.env[name];
   return values;
@@ -85,11 +88,15 @@ for (const area of ["clinician", "organization", "platform"]) {
       console.error(`${area}: use a Supabase publishable or legacy anon key.`);
     }
   }
+  const sender =
+    env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS
+      ? []
+      : ["SMTP_HOST, SMTP_USER and SMTP_PASS (or RESEND_API_KEY and MAIL_FROM)"];
+  if (!sender.length || (env.RESEND_API_KEY && env.MAIL_FROM)) sender.length = 0;
   const missingMail = [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "RESEND_API_KEY",
-    "MAIL_FROM",
-  ].filter((name) => !env[name]);
+    ...(env.SUPABASE_SERVICE_ROLE_KEY ? [] : ["SUPABASE_SERVICE_ROLE_KEY"]),
+    ...sender,
+  ];
   if (area === "organization" && missingMail.length)
     console.warn(
       `organization: invitation email still needs ${missingMail.join(", ")}. Copied invitation links remain available.`,

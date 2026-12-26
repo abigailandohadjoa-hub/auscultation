@@ -12,7 +12,7 @@ This guide covers the clinician and organization **web applications** using one 
 | Organization application address                           | Both apps, `NEXT_PUBLIC_ORGANIZATION_URL`               | App navigation and administrator invitation links          |
 | Email sender with a verified sending domain                | Supabase Auth SMTP settings                             | Sign-up confirmation and password recovery                 |
 | Supabase service-role key                                  | Organization server only, `SUPABASE_SERVICE_ROLE_KEY`   | Recording the result of invitation email submissions       |
-| Resend API key and verified From address                   | Organization server only, `RESEND_API_KEY`, `MAIL_FROM` | The Send email invitation action                           |
+| SMTP account or Resend key with verified From address     | Organization server only, `SMTP_*` or `RESEND_API_KEY` + `MAIL_FROM` | The Send email invitation action                           |
 | HTTPS hosting for both apps                                | Your hosting provider                                   | Testing on other computers or phones                       |
 | Two or more separate test accounts with accessible inboxes | Supabase Auth                                           | Invitations, referrals, access changes and isolation tests |
 
@@ -59,7 +59,7 @@ SUPABASE_ACCESS_TOKEN=… SUPABASE_PROJECT_REF=… RESEND_API_KEY=… MAIL_FROM=
 
 The values are read from the environment and never saved. Without `RESEND_API_KEY` and `MAIL_FROM`, only the templates and code length change, and Supabase keeps its built-in sender, which allows only a few emails an hour. `MAIL_FROM` must be on a domain verified in Resend.
 
-For invitation emails, also set `RESEND_API_KEY`, `MAIL_FROM` and `SUPABASE_SERVICE_ROLE_KEY` on the organization app's server. Invitations go out as branded emails showing the organization, role, department, patient access level and expiry. [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email).
+For invitation emails, set `SUPABASE_SERVICE_ROLE_KEY` on the organization app's server plus one sender: either an SMTP account (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, for example the same Gmail account and App password used for Supabase Auth) or Resend (`RESEND_API_KEY` and a `MAIL_FROM` on a verified domain). SMTP is used when both are set. Invitations go out as branded emails showing the organization, role, department, patient access level and expiry. [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email).
 
 ## 3. Configure the three applications
 
